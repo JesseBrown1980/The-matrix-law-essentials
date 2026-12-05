@@ -1,0 +1,75 @@
+name: Tensor obstruction source replay and exact affine bound
+on:
+  pull_request:
+    paths:
+      - 'docs/TENSOR-POWER-AFFINE-BOUND-20261205.md'
+      - 'rust/tensor_affine_bound.rs'
+      - '.github/workflows/tensor-obstruction-replay.yml'
+permissions:
+  contents: read
+jobs:
+  integer-jump:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - run: |
+          set -euo pipefail
+          rustup toolchain install 1.81.0 --profile minimal --component clippy
+          rustup run 1.81.0 clippy-driver --edition=2021 --test -D warnings -F unsafe_code -F clippy::float_arithmetic -F clippy::float_cmp rust/tensor_affine_bound.rs -o affine
+          ./affine | tee AFFINE.hbp
+  upstream-lean-replay:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 180
+    steps:
+      - name: Fetch exact upstream proof revisions
+        run: |
+          set -euo pipefail
+          git clone --filter=blob:none --no-checkout https://github.com/openai/math.git upstream
+          git -C upstream sparse-checkout set lean preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build
+          git -C upstream checkout --detach 3344da59991ed94f9ba711217b29c1d760badfa6
+          git clone --filter=blob:none https://github.com/danielweis/list-distinctness-circuits.git weis
+          git -C weis checkout --detach eea4c995b8693f510be51cb685765864863046fb
+          test "$(git hash-object weis/CircuitLowerBound.lean)" = 59305888daa12292882204b563ca3a204c7ad8e4
+          test "$(git hash-object upstream/preprints/The-matrix-multiplication-exponent-is-nine-fourths-November-24-2026/build/obstruction.tex)" = e817b4580eb69a590234ddd2dc50982d366e6939
+          test "$(cat upstream/lean/lean-toolchain)" = leanprover/lean4:v4.34.1
+      - name: Replay mathematical proof in separate Lean environment
+        run: |
+          set -euo pipefail
+          sudo apt-get update
+          sudo apt-get install -y elan
+          elan toolchain install leanprover/lean4:v4.34.1
+          cd upstream/lean
+          lake exe cache get
+          lake build OAI.LinearAlgebra.SpectralBooks.ExactExponent OAI.LinearAlgebra.MatrixExponent.BatchDescent.Hard
+          cat > AxiomAudit.lean <<'EOF'
+          import OAI.LinearAlgebra.SpectralBooks.ExactExponent
+          import OAI.LinearAlgebra.MatrixExponent.BatchDescent.Hard
+          #print axioms OAI.LinearAlgebra.SpectralBooks.square_exponent
+          #print axioms OAI.LinearAlgebra.MatrixExponent.BatchDescent.manyList
+          #print axioms OAI.LinearAlgebra.MatrixExponent.BatchDescent.manyList_full
+          EOF
+          lake env lean AxiomAudit.lean | tee ../../UPSTREAM-AXIOMS.hbp
+          lake build Cslib.Computability.Circuit.Complexity Cslib.Computability.Circuit.Full Cslib.Computability.Circuit.Boolean.Complexity Complexity.Computability.Circuit.Boolean.ElementDistinctness
+          cp ../../weis/CircuitLowerBound.lean .
+          lake env lean -o .lake/build/lib/lean/CircuitLowerBound.olean CircuitLowerBound.lean | tee ../../CIRCUIT-AXIOMS.hbp
+          lake env leanchecker -v --fresh CircuitLowerBound | tee ../../KERNEL-REPLAY.hbp
+          cd ../..
+          test "$(grep -c 'depends on axioms' UPSTREAM-AXIOMS.hbp)" -eq 3
+          test "$(grep -c 'depends on axioms' CIRCUIT-AXIOMS.hbp)" -eq 7
+          while IFS= read -r line; do
+            axioms="${line#*depends on axioms: }"
+            test "$axioms" = '[propext, Classical.choice, Quot.sound]' || test "$axioms" = '[propext, Quot.sound, Classical.choice]'
+          done < <(grep 'depends on axioms' UPSTREAM-AXIOMS.hbp CIRCUIT-AXIOMS.hbp)
+          ! grep -E 'sorryAx|declaration uses .sorry.' UPSTREAM-AXIOMS.hbp CIRCUIT-AXIOMS.hbp
+          sha256sum UPSTREAM-AXIOMS.hbp CIRCUIT-AXIOMS.hbp KERNEL-REPLAY.hbp > LEAN-REPLAY.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: external-lean-replay
+          path: |
+            UPSTREAM-AXIOMS.hbp
+            CIRCUIT-AXIOMS.hbp
+            KERNEL-REPLAY.hbp
+            LEAN-REPLAY.sha256
+          retention-days: 14
