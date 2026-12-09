@@ -1,5 +1,15 @@
 # The matrix law essentials
 
+## December 9, 2026 — finite-universe P-NP cross-repository checkpoint
+
+The matrix-law methods are now being investigated in the separate [finite-universe P-NP research laboratory](https://github.com/JesseBrown1980/P-NP#readme), including exact power-of-three jumps, reversible ternary witnesses, projected evolution, function inheritance and cost-aware Freeze-and-Play. The [Omega function-inheritance synthesis](https://github.com/JesseBrown1980/P-NP/blob/3011e11197bfeb55761536e81142b4644acd17cc/research/collective-coin/OMEGA-FUNCTION-INHERITANCE.md) explicitly states the fiber-invariance condition required for an exact projected evolution; reversible encoding alone does not establish cheaper computation.
+
+The current P-NP evidence includes three independently CRT-reconstructed dense w40 counts, three reproduced original w28 counts, and a complete hosted **provisional** w48 primary count across 8,192 slices. At CIPC-116, independent verification covers six of those slices (96 width-18 sub-slices), not the entire w48 result. [Dense frontier audit](https://github.com/JesseBrown1980/P-NP/blob/3011e11197bfeb55761536e81142b4644acd17cc/research/collective-coin/CIPC86-95-CONSOLIDATED-2026-12-08.md) · [Current CIPC-116 record](https://github.com/JesseBrown1980/P-NP/blob/3011e11197bfeb55761536e81142b4644acd17cc/research/collective-coin/CIPC116-ADAPTIVE-BOUNDS-AND-FANIN.md) · [Hosted primary count run](https://github.com/JesseBrown1980/P-NP/actions/runs/48185277801).
+
+The recent experiments distinguish representation size from arithmetic work: recursive functional representations reduced the direct size of three w28 matrices by 41.76%, while some dense residual and rank tests showed no useful computational reduction. Exact context normalization and mini-bucket upper bounds reduced the first matched w48 sub-slice CRT requirement from 36 primes in the original procedure to 17. These are scoped P-NP research results, not new Yang–Mills certificates or native Matrix Law Essentials implementations. No general P=NP theorem or universal speedup is asserted.
+
+For the finite S3 Wilson research below, the November 20 historical HOLD language is superseded by the separately recorded [original finite first-Wilson independent acceptance PASS](https://github.com/JesseBrown1980/Finite-universe-Yang-mills-existence-and-mass-gap-using-HEB-C/pull/350). This does not promote the open 4D continuum mass-gap obligations.
+
 Integer-only tools, matrix tricks and certified results for the finite S₃
 lattice gauge Hamiltonian H = J_E·E + J_B·M on periodic tori, with r = J_B/J_E.
 Everything here rebuilds the operators, re-runs the certificates and reproduces
