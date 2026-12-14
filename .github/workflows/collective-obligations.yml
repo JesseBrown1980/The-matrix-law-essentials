@@ -1,0 +1,11 @@
+name: Collective exact gates
+on: [push, pull_request]
+jobs:
+  gates:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: rustup toolchain install 1.81.0 --profile minimal --component clippy
+      - run: rustc +1.81.0 --edition=2021 --test -D warnings research/collective-obligations/exact_gates.rs -o /tmp/exact-gates
+      - run: /tmp/exact-gates
+      - run: clippy-driver +1.81.0 --edition=2021 --test -D warnings research/collective-obligations/exact_gates.rs -o /tmp/exact-gates-clippy
